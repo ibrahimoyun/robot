@@ -51,6 +51,7 @@ canvas{display:block}
 <button class="b" id="fast" style="left:20px;top:20px">Hız: Nitro</button>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 // oyun her zaman yan: telefon dikse sayfa 90° döndürülür, dokunma koordinatları da çevrilir
 const dikMi=()=>innerHeight>innerWidth,ekW=()=>Math.max(innerWidth,innerHeight),ekH=()=>Math.min(innerWidth,innerHeight);
@@ -1263,6 +1264,17 @@ function loop(t){cozunurluk(t);const dt=Math.min(.05,(t-last)/1000);last=t;
  for(const[g,arka]of teker)if(!arka||bagli)g.rotation.x=(g.rotation.x+hiz*h/.52)%(Math.PI*2);
  karYagdir(dt,t);su.uniforms.t.value=t/1000;suEtki(dt,t,p,!!(dx||dz));
  ren.render(scene,cam);if(!yaya&&kamera===2&&!over&&!edit){ren.autoClear=false;ren.clearDepth();ren.render(kabinS,kabinC);ren.autoClear=true}aynaCiz();requestAnimationFrame(loop)}
+
+// ---- dev robot (161 m): hangar önündeki düz alanda durur ----
+if(THREE.GLTFLoader)new THREE.GLTFLoader().load('robot_nitrolu.glb',g=>{const r=g.scene,d=new THREE.Group(),x=17400+150,z=-20100+1250,y=H(x,z);
+ r.rotation.y=Math.PI/2; // modelin önü oyuncuya baksın
+ let k=new THREE.Box3().setFromObject(r);r.scale.multiplyScalar(161/(k.max.y-k.min.y));
+ k=new THREE.Box3().setFromObject(r);const c=k.getCenter(new THREE.Vector3());r.position.set(-c.x,-k.min.y,-c.z);
+ r.traverse(o=>{if(o.isMesh&&o.material.map){o.material.map.encoding=THREE.LinearEncoding;o.material.needsUpdate=true}});
+ d.add(r);d.position.set(x,y,z);d.scale.x=.978; // omuz genişliği 100 m
+scene.add(d);
+ solids.push([x,z,(k.max.x-k.min.x)*.978/2,(k.max.z-k.min.z)/2,y+161,y-2]);katiIz=null;
+},undefined,e=>console.error('Robot yüklenemedi',e));
 
 // ---- düzenleyici ----
 let el=1.15,ea=0,edit=false,ex=0,ez=0,ey=0,ed=1600,tool='gez',ops=[],drag=null,prev=null;
